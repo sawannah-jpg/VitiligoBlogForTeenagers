@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Patch Project — Understanding Vitiligo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f3ee;
+    --ink: #0e0e0e;
+    --white: #ffffff;
+    --blush: #f2d4c8;
+    --terra: #c85a2a;
+    --sage: #8aab8c;
+    --sky: #c2d9e8;
+    --lavender: #d4c9e8;
+    --yellow: #f2ead9;
+    --muted: #888070;
+    --card-bg: #ffffff;
+	--cream: #f7f3ee;
+	--paper: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ─── CURSOR DOT ─── */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--terra);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 10000;
+    transform: translate(-50%, -50%);
+    transition: transform 0.08s ease;
+  }
+
+  /* ─── COVER ─── */
+  .cover {
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+    background: var(--ink);
+  }
+
+  /* big decorative blobs in hero */
+  .cover-blob {
+    position: absolute;
+    border-radius: 50% 38% 62% 44% / 56% 44% 60% 40%;
+    pointer-events: none;
+  }
+  .cb1 { width: 520px; height: 440px; background: var(--blush); opacity: 0.12; top: -80px; right: -100px; border-radius: 30% 70% 60% 40% / 50% 30% 70% 50%; animation: drift 14s ease-in-out infinite alternate; }
+  .cb2 { width: 300px; height: 260px; background: var(--sage); opacity: 0.1; bottom: 60px; left: -60px; animation: drift 18s ease-in-out infinite alternate-reverse; }
+  .cb3 { width: 160px; height: 140px; background: var(--terra); opacity: 0.14; top: 45%; left: 38%; animation: drift 10s ease-in-out infinite alternate; }
+
+  @keyframes drift {
+    from { transform: translate(0,0) rotate(0deg); }
+    to   { transform: translate(18px, 22px) rotate(6deg); }
+  }
+
+  .cover-top {
+    display: flex; justify-content: space-between; align-items: center;
+    color: rgba(255,255,255,0.35);
+    font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase;
+    position: relative; z-index: 2;
+  }
+
+  .cover-center {
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-start;
+    position: relative; z-index: 2;
+    padding: 40px 0;
+  }
+
+  .cover-tag {
+    display: inline-flex; align-items: center; gap: 10px;
+    color: var(--terra); font-size: 11px; letter-spacing: 0.3em;
+    text-transform: uppercase; font-weight: 500;
+    margin-bottom: 32px;
+  }
+  .cover-tag::before { content: ''; display: block; width: 28px; height: 2px; background: var(--terra); }
+
+  .cover-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(4rem, 10vw, 9rem);
+    font-weight: 900;
+    color: var(--white);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    margin-bottom: 36px;
+    max-width: 900px;
+  }
+
+  .cover-title .italic { font-style: italic; font-weight: 400; color: var(--blush); }
+
+  .cover-sub {
+    color: rgba(255,255,255,0.55);
+    font-size: 1.05rem; line-height: 1.7;
+    max-width: 500px;
+    border-left: 2px solid var(--terra);
+    padding-left: 20px;
+  }
+
+  .cover-bottom {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    position: relative; z-index: 2;
+  }
+
+  .cover-stats {
+    display: flex; gap: 48px;
+  }
+  .cover-stat-num {
+    font-family: 'Fraunces', serif;
+    font-size: 2.8rem; font-weight: 900; color: var(--white); line-height: 1;
+  }
+  .cover-stat-label { font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 4px; }
+
+  .cover-scroll {
+    color: rgba(255,255,255,0.3); font-size: 11px;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .cover-scroll::after { content: '↓'; font-size: 1rem; animation: bounce 2s ease-in-out infinite; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+
+  /* ─── INTRO STRIP ─── */
+  .intro-strip {
+    background: var(--blush);
+    padding: 64px 60px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+
+  .intro-big {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700; line-height: 1.2;
+    color: var(--ink);
+  }
+  .intro-big em { font-style: italic; color: var(--terra); }
+
+  .intro-body { font-size: 1rem; line-height: 1.85; color: #3a2a20; }
+  .intro-body p { margin-bottom: 16px; }
+  .intro-body p:last-child { margin-bottom: 0; }
+
+ /* ─── SECTION LABEL ─── */
+.section-label {
+  padding: 40px 60px 16px;  /* match spacing with content */
+
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.section-label-num {
+  font-family: 'Fraunces', serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--terra);
+  background: var(--blush);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.section-label-text {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.section-label-line {
+  flex: 1;
+  height: 1px;
+  background: #d8d0c4;
+}
+
+
+/* ─── DEFINITION SECTION (TIGHT + ALIGNED) ─── */
+.definition-section {
+  padding: 0 60px 12px;   /* remove top padding to align with label */
+}
+
+/* Title */
+.definition-section h2 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(2rem, 3.5vw, 2.6rem);
+  font-weight: 900;
+  line-height: 1.15;
+  margin: 0 0 12px 0;   /* remove weird default top margin */
+  color: var(--ink);
+  text-align: left;
+}
+
+/* Paragraphs */
+.definition-section p {
+  font-size: 1rem;
+  line-height: 1.85;
+  color: #3a2a20;
+
+  width: 100%;
+  max-width: none;
+
+  margin-bottom: 10px;
+}
+
+.definition-section p:last-child {
+  margin-bottom: 0;
+}
+
+  /* ─── CELLS SECTION ─── */
+  .cells-section { padding: 0 60px 60px; }
+ 
+  .cells-table { width: 100%; border-collapse: collapse; border-top: 2px solid var(--ink); }
+  .cells-table tr { border-bottom: 1px solid #d8d0c4; transition: background 0.2s; }
+  .cells-table tr:hover { background: rgba(242,212,200,0.18); }
+  .cells-table td { padding: 24px 20px; vertical-align: top; font-size: 0.95rem; line-height: 1.75; }
+  .cell-td-num { font-family: 'Fraunces', serif; font-size: 1.1rem; font-weight: 900; color: var(--terra); width: 48px; padding-top: 26px; }
+  .cell-td-name { width: 220px; }
+  .cell-name { font-family: 'Fraunces', serif; font-size: 1.15rem; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+  .cell-role-tag { font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--terra); font-weight: 600; }
+  .cell-td-desc { color: #2d2416; }
+  .cell-td-desc p + p { margin-top: 10px; }
+  .cell-td-desc strong { font-weight: 600; color: var(--ink); }
+  .cell-td-desc .bracket { font-size: 0.85em; color: var(--muted); font-style: italic; }
+  .cell-td-plain { width: 240px; color: var(--muted); font-size: 0.88rem; font-style: italic; border-left: 2px solid var(--blush); padding-left: 20px; }
+	
+	/* ─── EVIDENCE SECTION ─── */
+  .evidence-section { background: var(--ink); padding: 72px 60px; color: var(--white); }
+  .evidence-header { margin-bottom: 48px; }
+  .evidence-eyebrow { font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--terra); font-weight: 600; margin-bottom: 10px; display: block; }
+  .evidence-header h2 { font-family: 'Fraunces', serif; font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 900; line-height: 1.15; color: var(--white); }
+  .evidence-header h2 em { font-style: italic; color: var(--blush); font-weight: 400; }
+  .evidence-header p { margin-top: 16px; font-size: 0.95rem; color: rgba(255,255,255,0.5); max-width: 680px; line-height: 1.7; }
+  .evidence-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.06); }
+  .ev-block { background: #0e0e0e; padding: 32px 28px; transition: background 0.2s; }
+  .ev-block:hover { background: #141414; }
+  .ev-tag { font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--terra); font-weight: 600; margin-bottom: 14px; display: block; }
+  .ev-block h4 { font-family: 'Fraunces', serif; font-size: 1.15rem; font-weight: 700; color: var(--white); margin-bottom: 14px; line-height: 1.3; }
+  .ev-block p { font-size: 0.9rem; color: rgba(255,255,255,0.6); line-height: 1.8; margin-bottom: 12px; }
+  .ev-block p:last-child { margin-bottom: 0; }
+ 
+  /* ─── RELEVANCE SECTION ─── */
+  .relevance-section {
+    padding: 64px 60px;
+    background: var(--cream);
+    border-bottom: 1px solid var(--warm-mid);
+  }
+  .relevance-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2px;
+    background: var(--ink);
+    border: 1.5px solid var(--ink);
+    margin-top: 40px;
+  }
+  .rel-block {
+    background: var(--paper);
+    padding: 32px 28px;
+    transition: background 0.2s;
+  }
+  .rel-block:hover { background: var(--cream); }
+  .rel-tag {
+    font-size: 10px; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--terra);
+    font-weight: 600; margin-bottom: 12px; display: block;
+  }
+  .rel-block h4 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.1rem; font-weight: 700;
+    color: var(--ink); margin-bottom: 10px; line-height: 1.3;
+  }
+  .rel-block p {
+    font-size: 0.9rem; color: var(--muted);
+    line-height: 1.75;
+  }
+  .relevance-intro {
+  max-width: none;
+  width: 100%;
+}
+  .relevance-intro h2 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 700; line-height: 1.3;
+    margin-bottom: 16px; color: var(--ink);
+  }
+  .relevance-intro h2 em { font-style: italic; color: var(--terra); }
+  .relevance-intro p {
+    font-size: 1rem; line-height: 1.85; color: var(--text);
+    margin-bottom: 14px;
+  }
+  .relevance-intro p:last-child { margin-bottom: 0; }
+	/* ─── HEALTHY SKIN SECTION ─── */
+.healthy-section {
+  padding: 0 60px 60px;
+}
+
+.healthy-intro {
+  max-width: 780px;
+  margin-bottom: 40px;
+}
+
+.healthy-intro h2 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 700; line-height: 1.3;
+  margin-bottom: 16px; color: var(--ink);
+}
+
+.healthy-intro h2 em { font-style: italic; color: var(--terra); }
+
+.healthy-intro p {
+  font-size: 1rem; line-height: 1.85; color: var(--ink);
+}
+
+.healthy-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  background: var(--ink);
+  border: 1.5px solid var(--ink);
+  margin-bottom: 24px;
+}
+
+.healthy-card {
+  background: #faf7f2;
+  padding: 32px 28px;
+  transition: background 0.2s;
+  position: relative;
+}
+
+.healthy-card:hover { background: var(--blush); }
+
+.healthy-card-num {
+  font-family: 'Fraunces', serif;
+  font-size: 3.5rem; font-weight: 900;
+  color: rgba(14,14,14,0.06);
+  line-height: 1; margin-bottom: 10px;
+  display: block;
+}
+
+.healthy-card h4 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.1rem; font-weight: 700;
+  color: var(--ink); margin-bottom: 10px; line-height: 1.3;
+}
+
+.healthy-card p {
+  font-size: 0.9rem; color: var(--muted); line-height: 1.8;
+}
+
+.healthy-card p strong { color: var(--ink); font-weight: 600; }
+
+.healthy-source {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-top: 16px;
+}
+
+.healthy-source-label { display: none; }
+
+.healthy-source a {
+  color: var(--terra); text-decoration: none;
+}
+.healthy-source a:hover { text-decoration: underline; }
+
+@media (max-width: 860px) {
+  .healthy-section { padding-left: 24px; padding-right: 24px; }
+  .healthy-grid { grid-template-columns: 1fr; }
+}
+  /* ─── CAUSE SECTION ─── */
+  .cause-section { padding: 0 60px 60px; }
+
+  .cause-intro {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 700; line-height: 1.3;
+    margin-bottom: 36px; max-width: 700px;
+  }
+  .cause-intro em { font-style: italic; color: var(--terra); }
+
+  .cause-pills {
+    display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 40px;
+  }
+  .cause-pill {
+    background: var(--ink); color: var(--white);
+    padding: 10px 20px; border-radius: 40px;
+    font-size: 0.85rem; letter-spacing: 0.04em; font-weight: 400;
+  }
+  .cause-pill.light { background: var(--blush); color: var(--ink); }
+
+  .cause-body { font-size: 1rem; line-height: 1.85; max-width: 780px; }
+  .cause-body p { margin-bottom: 18px; }
+  .cause-body p:last-child { margin-bottom: 0; }
+
+  /* ─── CHAIN SECTION ─── */
+  .chain-section {
+    background: var(--ink);
+    padding: 72px 60px;
+    color: var(--white);
+  }
+ 
+  .chain-header {
+    display: flex; align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 56px;
+    flex-wrap: wrap; gap: 16px;
+  }
+  .chain-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 900; line-height: 1.1;
+  }
+  .chain-sub { font-size: 0.85rem; color: rgba(255,255,255,0.4); letter-spacing: 0.15em; text-transform: uppercase; }
+ 
+  .chain-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: rgba(255,255,255,0.08);
+  }
+ 
+  .chain-step {
+    background: #141414;
+    padding: 36px 28px;
+    position: relative;
+    transition: background 0.25s;
+  }
+  .chain-step:hover { background: #1e1e1e; }
+ 
+  .chain-step-num {
+    font-family: 'Fraunces', serif;
+    font-size: 4rem; font-weight: 900;
+    color: rgba(255,255,255,0.07);
+    line-height: 1; margin-bottom: 8px;
+    display: block;
+  }
+ 
+  .chain-step-tag {
+    font-size: 10px; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--terra);
+    margin-bottom: 12px; display: block; font-weight: 500;
+  }
+ 
+  .chain-step h4 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.2rem; font-weight: 700;
+    margin-bottom: 12px; line-height: 1.3;
+  }
+ 
+  .chain-step p {
+    font-size: 0.88rem; color: rgba(255,255,255,0.6);
+    line-height: 1.75;
+  }
+ 
+  .chain-arrow {
+    text-align: center; color: var(--terra);
+    font-size: 1.4rem; padding: 20px 0;
+    grid-column: 1 / -1;
+    display: none;
+  }
+ 
+  /* ─── CHAIN CALLOUT ─── */
+  .chain-callout {
+    display: grid;
+    grid-template-columns: 4px 1fr;
+    margin-top: 40px;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .chain-callout-bar { background: var(--terra); }
+  .chain-callout-body {
+    background: rgba(255,255,255,0.05);
+    padding: 28px 32px;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-left: none;
+  }
+  .chain-callout-title {
+    font-size: 10px; letter-spacing: 0.28em;
+    text-transform: uppercase; color: var(--terra);
+    font-weight: 600; margin-bottom: 12px; display: block;
+  }
+  .chain-callout-body p {
+    font-size: 0.95rem; color: rgba(255,255,255,0.7);
+    line-height: 1.8; margin: 0;
+  }
+
+  /* ─── IMPACT SECTION ─── */
+  .impact-section {
+    padding: 72px 60px;
+    display: grid;
+    grid-template-columns: 5fr 4fr;
+    gap: 60px;
+    align-items: start;
+    border-bottom: 1px solid #d8d0c4;
+  }
+
+  .impact-body h2 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2rem, 3.5vw, 2.8rem);
+    font-weight: 900; line-height: 1.15;
+    margin-bottom: 28px;
+  }
+  .impact-body h2 em { font-style: italic; color: var(--terra); }
+  .impact-body p { font-size: 1rem; line-height: 1.85; margin-bottom: 18px; }
+  .impact-body p:last-child { margin-bottom: 0; }
+
+  .impact-aside {
+    background: var(--yellow);
+    border-radius: 16px;
+    padding: 36px 32px;
+  }
+  .impact-aside h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.2rem; font-weight: 700;
+    margin-bottom: 20px; padding-bottom: 16px;
+    border-bottom: 2px solid rgba(0,0,0,0.1);
+  }
+  .quick-list { list-style: none; }
+  .quick-list li {
+    font-size: 0.88rem; line-height: 1.5;
+    padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.08);
+    display: flex; gap: 10px;
+  }
+  .quick-list li:last-child { border-bottom: none; }
+  .quick-list li::before { content: '→'; color: var(--terra); flex-shrink: 0; font-weight: 600; }
+
+  /* ─── CLOSING ─── */
+  .closing {
+    background: #2c1f14;
+    padding: 0;
+    position: relative; overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+ 
+  .closing-left {
+    padding: 80px 56px;
+    border-right: 1px solid rgba(255,255,255,0.2);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+ 
+  .closing-eyebrow {
+    font-size: 10px; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--terra);
+    font-weight: 600; margin-bottom: 28px; display: block;
+  }
+ 
+  .closing h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.4rem);
+    font-weight: 600; line-height: 1.1;
+    color: var(--white); margin-bottom: 28px;
+    letter-spacing: -0.02em;
+  }
+ 
+  .closing h2 em {
+    font-style: normal;
+    color: var(--terra);
+  }
+ 
+  .closing-body-text {
+    font-size: 1rem; line-height: 1.85;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 20px;
+  }
+  .closing-body-text:last-of-type { margin-bottom: 0; }
+ 
+  .closing-right {
+    padding: 80px 56px;
+    background: rgba(255,255,255,0.04);
+    display: flex; flex-direction: column; justify-content: center;
+    gap: 32px;
+  }
+ 
+  /* ─── CLOSING QUOTE ─── */
+  .closing-quote {
+    position: relative;
+    padding-left: 24px;
+    border-left: 3px solid var(--terra);
+  }
+  .closing-quote blockquote {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+    font-weight: 300; font-style: italic;
+    line-height: 1.65; color: rgba(255,255,255,0.85);
+    margin-bottom: 20px;
+  }
+  .closing-quote cite {
+    font-size: 0.75rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--terra);
+    font-style: normal; font-weight: 600; display: block;
+  }
+  .closing-quote cite span {
+    display: block; font-weight: 300;
+    letter-spacing: 0.06em; text-transform: none;
+    color: rgba(255,255,255,0.35); margin-top: 4px;
+    font-size: 0.78rem;
+  }
+ 
+  .closing-tag {
+    display: inline-block;
+    border: 1px solid rgba(255,255,255,0.4);
+    color: rgba(255,255,255,0.7);
+    font-size: 10px; letter-spacing: 0.22em;
+    text-transform: uppercase; padding: 10px 18px;
+    align-self: flex-start;
+  }
+ 
+  @media (max-width: 860px) {
+    .closing { grid-template-columns: 1fr; }
+    .closing-left, .closing-right { padding: 48px 24px; }
+    .closing-left { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.07); }
+  }
+  /* ─── GLOSSARY ─── */
+  .glossary-section { background: var(--bg); padding: 72px 60px; }
+
+  .glossary-header { margin-bottom: 48px; }
+  .gloss-eyebrow {
+    font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--terra); font-weight: 600; margin-bottom: 10px; display: block;
+  }
+  .glossary-header h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 2.5rem; font-weight: 900; color: var(--ink);
+  }
+
+  .gloss-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .g-card {
+    background: var(--white);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .g-card:hover { border-color: var(--terra); box-shadow: 0 4px 20px rgba(200,90,42,0.1); }
+  .g-card.open  { border-color: var(--terra); }
+
+  .g-card-top {
+    padding: 20px 20px 16px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 10px;
+  }
+  .g-card-left { flex: 1; }
+
+  .g-word {
+    font-family: 'Fraunces', serif;
+    font-size: 1.1rem; font-weight: 700; color: var(--ink);
+    margin-bottom: 4px; line-height: 1.2;
+  }
+  .g-cat {
+    font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--terra); font-weight: 600;
+  }
+  .g-toggle {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--bg); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; color: var(--terra); flex-shrink: 0;
+    font-family: 'Space Grotesk', sans-serif;
+    transition: background 0.2s;
+  }
+  .g-card.open .g-toggle { background: var(--terra); color: var(--white); }
+
+  .g-body {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.3s ease;
+    padding: 0 20px;
+    font-size: 0.87rem; line-height: 1.75; color: #555045;
+  }
+  .g-card.open .g-body { max-height: 200px; padding: 0 20px 20px; }
+
+  .gloss-note {
+    text-align: center; margin-top: 28px;
+    font-size: 0.8rem; color: var(--muted); letter-spacing: 0.08em;
+  }
+
+  /* ─── FOOTER ─── */
+  /* ─── FOOTER ─── */
+footer {
+  background: var(--ink);
+  color: rgba(255,255,255,0.35);
+  padding: 36px 60px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+/* ─── GLOBAL FIXES ─── */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 768px) {
+
+  /* spacing */
+  .cover,
+  .intro-strip,
+  .cells-section,
+  .cause-section,
+  .chain-section,
+  .impact-section,
+  .glossary-section,
+  .evidence-section,
+  .relevance-section,
+  footer {
+    padding: 24px 16px;
+  }
+
+  /* grids → stack */
+  .intro-strip,
+  .impact-section,
+  .relevance-inner,
+  .healthy-grid,
+  .chain-steps,
+  .evidence-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* cover fixes */
+  .cover {
+    padding: 24px 16px;
+  }
+
+  .cover-title {
+    font-size: 2.2rem;
+    max-width: 100%;
+  }
+
+  .cover-sub {
+    max-width: 100%;
+  }
+
+  .cover-stats {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* kill blobs (they break layout) */
+  .cover-blob {
+    display: none;
+  }
+
+  /* table stacking */
+  .cells-table,
+  .cells-table tr,
+  .cells-table td {
+    display: block;
+    width: 100%;
+  }
+
+  /* smaller paddings */
+  .definition-section,
+  .healthy-section {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  /* glossary */
+  .gloss-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* closing */
+  .closing {
+    grid-template-columns: 1fr;
+  }
+
+  .closing-left,
+  .closing-right {
+    padding: 48px 20px;
+  }
+}
+
+  /* ─── RESPONSIVE ─── */
+ @media (max-width: 768px) {
+
+  /* general spacing fix */
+  .cover,
+  .intro-strip,
+  .cells-section,
+  .cause-section,
+  .chain-section,
+  .impact-section,
+  .glossary-section,
+  .evidence-section,
+  .relevance-section,
+  footer {
+    padding: 24px 16px;
+  }
+
+  /* force ALL grids into 1 column */
+  .intro-strip,
+  .impact-section,
+  .relevance-inner,
+  .healthy-grid,
+  .chain-steps,
+  .evidence-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* fix giant title */
+  .cover-title {
+    font-size: 2.5rem;
+  }
+
+  /* stats stacking */
+  .cover-stats {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* tables → stacked */
+  .cells-table,
+  .cells-table tr,
+  .cells-table td {
+    display: block;
+    width: 100%;
+  }
+
+  /* fix padding overflow */
+  .definition-section,
+  .healthy-section {
+    padding-left: 16px;
+    padding-right: 16px;
+	 }
+	 
+	 html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+	 
+</style>
+</head>
+<body>
+ 
+<div class="cursor" id="cursor"></div>
+
+<!-- ─── COVER ─── -->
+<section class="cover">
+  <div class="cover-blob cb1"></div>
+  <div class="cover-blob cb2"></div>
+  <div class="cover-blob cb3"></div>
+
+  <div class="cover-top">
+    <span>VITILIGO</span>
+    <span>Skin Science · For Teens · April 2026</span>
+  </div>
+
+  <div class="cover-center">
+    <span class="cover-tag">Health &amp; Science — Skin Conditions</span>
+    <h1 class="cover-title">
+      Why Is My<br>
+      Skin <span class="italic">Losing</span><br>
+      Its Colour?
+    </h1>
+    <p class="cover-sub">Vitiligo affects up to 2% of people worldwide, and many cases start before age 20. Here’s what’s happening inside the skin.</p>
+  </div>
+
+  <div class="cover-bottom">
+    <div class="cover-stats">
+      <div>
+        <div class="cover-stat-num">8+</div>
+        <div class="cover-stat-label">cell types involved&nbsp;</div>
+      </div>
+      <div>
+        <div class="cover-stat-num">CD8+&nbsp;</div>
+        <div class="cover-stat-label">&nbsp;T cells — the main cells that destroy pigment
+&nbsp;&nbsp;</div>
+      </div>
+      <div>
+        <div class="cover-stat-num">NOT</div>
+        <div class="cover-stat-label">contagious, life threatening, or your fault</div>
+      </div>
+    </div>
+    <div class="cover-scroll">Scroll to read</div>
+  </div>
+</section>
+
+<!-- ─── INTRO ─── -->
+<section class="intro-strip">
+  <div class="intro-big">
+    Vitiligo is <em>not</em> a rash. Not a burn. Not contagious.
+  </div>
+  <div class="intro-body">
+    <p>Maybe you've noticed patches on lighter skin on someone's hands, face, or arms, or maybe on your own body. These bright white patches don't hurt, don't itch, and can't spread from person to person. But they can feel overwhelming, especially when they appear during the teenage years, when how you look can feel like everything. So what's actually going on beneath the surface?</p>
+    <p>The answer starts in your skin cells, in a type of cell called a melanocyte.&nbsp;</p>
+  </div>
+</section><!-- ─── WHAT IS VITILIGO ─── -->
+<div class="section-label">
+  <div class="section-label-num">01</div>
+  <div class="section-label-text">Definition</div>
+  <div class="section-label-line"></div>
+</div>
+
+<section class="definition-section">
+  <h2>What is Vitiligo?</h2>
+   <p>
+Vitiligo is a long term, non-contagious skin condition where the body’s immune system mistakenly attacks melanocytes, the cells that produce pigment.
+</p>
+<p>
+As these cells are destroyed, the skin loses its colour, leading to pale or white patches. It commonly appears on areas such as the hands, face, or genital region, often before the age of 30. The condition can affect all skin tones and may also cause hair in the affected areas to turn white.
+</p>
+</section>
+	<!-- ─── RELEVANCE ─── -->
+<div class="section-label">
+  <div class="section-label-num">02</div>
+  <div class="section-label-text">why it matters</div>
+  <div class="section-label-line"></div>
+</div>
+<section class="relevance-section">
+  <div class="relevance-intro">
+    <h2>Why Vitiligo Matters <em>in Singapore</em></h2>
+
+<p>
+Vitiligo is not life threatening, but its impact on daily life is important and widely reported. In Singapore, a study of 222 vitiligo patients across two skin centres found that almost <strong>two-thirds reported a moderate to severe impact on their quality of life</strong>, mainly due to psychological distress, social stigma, and other related health conditions.
+</p>
+
+<p>
+The exact cause of vitiligo is still not fully understood. Research suggests it involves a combination of genetic vulnerability, environmental triggers, oxidative stress, and autoimmune responses. Singapore's National Skin Centre also notes that no single cause has been confirmed. Most experts believe vitiligo happens due to several factors working together rather than one single cause. Understanding this helps people recognise the condition earlier and seek proper support.
+</p>
+  </div>
+ 
+  <div class="relevance-inner">
+    <div class="rel-block">
+      <span class="rel-tag">Global Prevalence</span>
+      <h4>Up to 2% of People Worldwide</h4>
+      <p>Vitiligo affects an estimated 0.5–2% of the global population, approximately 100 million people. It affects all ethnicities equally, though the patches are often more visible on darker skin tones, which can increase the psychosocial burden in communities where appearance and skin tone carry greater social significance.</p>
+    </div>
+    <div class="rel-block">
+      <span class="rel-tag">Singapore Context</span>
+      <h4>Significant Quality of Life Impact Locally</h4>
+      <p>A Singapore-based study found that vitiligo patients with depression or thyroid disease had worse quality of life outcomes. This shows that the impact of vitiligo goes beyond the skin, affecting emotional and social well-being as well.</p>
+    </div>
+    <div class="rel-block">
+      <span class="rel-tag">Comorbidity Risk</span>
+      <h4>Linked to Other Autoimmune Conditions</h4>
+      <p>Vitiligo is associated with a higher risk of other autoimmune diseases. About 23% have at least one additional condition. The most common are thyroid disorders such as Hashimoto’s thyroiditis and Graves’ disease, along with type 1 diabetes and pernicious anaemia,&nbsp; all recognised associations acknowledged by Singapore's National Skin Centre.</p>
+    </div>
+  </div>
+</section>
+	<!-- ─── HEALTHY SKIN ─── -->
+<div class="section-label">
+  <div class="section-label-num">03</div>
+  <div class="section-label-text">How Healthy Skin Works — Before Vitiligo</div>
+  <div class="section-label-line"></div>
+</div>
+
+<section class="healthy-section">
+  <div class="healthy-intro">
+    <h2>Your Skin in Its <em>Natural State</em></h2>
+    <p>Before understanding what goes wrong in vitiligo, it helps to first look at what healthy skin is actually doing. The colour of your skin isn’t just cosmetic. It comes from a biological system working constantly beneath the surface.</p>
+  </div>
+
+  <div class="healthy-grid">
+
+    <div class="healthy-card">
+      <div class="healthy-card-num">1</div>
+      <h4>Melanocytes Live in the Basal Layer</h4>
+      <p>In healthy skin, melanocytes sit in the deepest layer of the epidermis, called the basal layer. Each melanocyte connects to approximately 30–40 surrounding keratinocytes through long, branching extensions called dendrites. This network is known as the epidermal melanin unit. There are roughly 1,200 melanocytes per mm² of skin, and this number stays consistent regardless of skin tone or ethnicity. What differs between people is how much melanin they produce, not how many cells are making it.&nbsp;</p>
+    </div>
+
+    <div class="healthy-card">
+      <div class="healthy-card-num">2</div>
+      <h4>Melanin Is Made Inside Melanosomes</h4>
+      <p>Melanocytes produce melanin inside specialised organelles called melanosomes, which are small membrane-bound compartments unique to these cells. Inside melanosomes, the amino acid tyrosine is converted into melanin through a series of enzymatic steps, mainly driven by tyrosinase (TYR), along with TYRP1 and TYRP2. The melanin produced comes in two types: eumelanin (brown-black) and pheomelanin (yellow-red). The ratio between them determines your skin, hair, and eye colour.</p>
+    </div>
+
+    <div class="healthy-card">
+      <div class="healthy-card-num">3</div>
+      <h4>Melanosomes Are Transferred to Keratinocytes</h4>
+      <p>Once melanin is packaged into mature melanosomes, they travel along the dendrites of the melanocyte and are transferred into surrounding keratinocytes. Inside keratinocytes, the melanosomes position themselves above the cell’s nucleus, forming a protective cap. This cap absorbs and scatters incoming UV radiation, helping to protect DNA in the nucleus from damage. This is melanin’s main biological function. It not only gives skin its colour, but also protects cells from UV-induced DNA damage that could otherwise lead to mutations.&nbsp;</p>
+    </div>
+
+    <div class="healthy-card">
+      <div class="healthy-card-num">4</div>
+      <h4>Stable Melanocyte Function in Healthy Skin</h4>
+      <p>In a healthy person, this entire process, including melanin production, melanosome packaging, transfer to keratinocytes, and UV protection, runs continuously without triggering the immune system. Melanocytes are left alone and not targeted or interfered with. Keratinocytes shed naturally over time, carrying their melanin with them, and new melanin is produced to replace it. This cycle continues throughout life. In vitiligo, this process is disrupted by the immune system.&nbsp;</p>
+    </div>
+
+  </div>
+
+  <div class="healthy-source">
+    <span class="healthy-source-label">&nbsp;</span>
+  </div>
+</section>
+
+
+<!-- ─── CELLS ─── -->
+<div class="section-label">
+  <div class="section-label-num">04</div>
+  <div class="section-label-text">The Cells Involved — In a Healthy Person</div>
+  <div class="section-label-line"></div>
+</div>
+ 
+<section class="cells-section">
+  <table class="cells-table">
+ 
+    <tr>
+      <td class="cell-td-num">01</td>
+      <td class="cell-td-name">
+        <div class="cell-name">Melanocyte</div>
+        <div class="cell-role-tag">Target Cell</div>
+      </td>
+      <td class="cell-td-desc">
+       <p>Melanocytes are specialised cells found in the deepest layer of your skin, called the <strong>epidermis</strong> <span class="bracket">(the outermost layer of skin you can see and touch)</span>. Their main role is to produce <strong>melanin</strong>, the pigment that gives your skin, hair, and eyes their colour, and to help absorb UV radiation.</p>
+
+<p>In vitiligo, melanocytes are the primary cells affected. Research shows they are destroyed by <strong>cytotoxic T cells that target melanocytes</strong>. In healthy skin, these cells function normally without being targeted by the immune system.</p>
+      <td class="cell-td-plain">
+Pigment-producing cells. In vitiligo, they are the primary targets of the immune system.
+</td>
+ 
+    <tr>
+      <td class="cell-td-num">02</td>
+      <td class="cell-td-name">
+        <div class="cell-name">Cytotoxic CD8⁺ T Cells</div>
+        <div class="cell-role-tag">Main Killers</div>
+      </td>
+      <td class="cell-td-desc">
+        <p>These are cytotoxic immune cells that destroy specific targets. In a healthy person, they eliminate virus-infected or cancerous cells. In vitiligo, they target melanocytes instead.</p>
+
+<p>They produce <strong>IFN-γ</strong> <span class="bracket">(a signalling molecule that helps sustain the immune response)</span> and proteins called <strong>perforin and granzyme</strong> <span class="bracket">(molecules that enter cells and trigger their destruction)</span>. They also migrate to the skin by following a chemical gradient known as a <strong>chemokine gradient</strong> <span class="bracket">(signalling molecules that guide immune cells to specific locations)</span>.</p>
+     <td class="cell-td-plain">
+Primary cells responsible for melanocyte destruction. They migrate into the skin and eliminate pigment cells using cytotoxic proteins.
+</td>
+ 
+    <tr>
+      <td class="cell-td-num">03</td>
+      <td class="cell-td-name">
+        <div class="cell-name">Regulatory T Cells</div>
+        <div class="cell-role-tag">Tregs — The Absent Referees</div>
+      </td>
+      <td class="cell-td-desc">
+        <p><strong>Regulatory T cells (Tregs)</strong> help control the immune system by limiting how strong a response becomes and preventing it from damaging healthy cells.</p>
+
+<p>In vitiligo, melanocyte-specific T cells are less effectively controlled by Tregs, and overall Treg numbers are reduced. As a result, the immune response is not properly regulated, allowing continued destruction of melanocytes.</p>
+      </td>
+      <td class="cell-td-plain">Supposed to keep the immune response under control. In vitiligo, their numbers are reduced&nbsp; so the attack is never called off.</td>
+    </tr>
+ 
+    <tr>
+      <td class="cell-td-num">04</td>
+      <td class="cell-td-name">
+        <div class="cell-name">Memory T Cells</div>
+        <div class="cell-role-tag">Cause of Relapse</div>
+      </td>
+      <td class="cell-td-desc">
+        <p>After an immune response, some T cells remain in the body as <strong>memory T cells</strong>. Their role is to recognise past threats and allow the immune system to respond more quickly if the same trigger appears again.</p>
+
+<p>In vitiligo, this becomes problematic. Memory T cells <strong>remain in lesional skin</strong> <span class="bracket">(areas where patches have already formed)</span> and <strong>contribute to long-term depigmentation and disease relapse</strong>. Even if treatment restores colour, these cells can reactivate the immune response, which is why vitiligo can return.</p>
+     <td class="cell-td-plain">
+Remain in the skin after the initial immune response and can reactivate the immune response, contributing to disease relapse.
+</td>
+ 
+    <tr>
+      <td class="cell-td-num">05</td>
+      <td class="cell-td-name">
+        <div class="cell-name">Keratinocytes</div>
+        <div class="cell-role-tag">Stressed Skin Cells</div>
+      </td>
+      <td class="cell-td-desc">
+        <p><strong>Keratinocytes</strong> <span class="bracket">(the most common type of skin cell, forming the outer skin barrier)</span> are not the primary cells affected in vitiligo, but they still play a role. When stressed, keratinocytes produce <strong>chemokines</strong> <span class="bracket">(signalling molecules that attract immune cells)</span> that help recruit immune cells to the skin.</p>
+
+<p>They also contribute to the production of <strong>reactive oxygen species (ROS)</strong> <span class="bracket">(molecules that can damage cells)</span>, increasing oxidative stress and further weakening melanocytes.</p>
+      <td class="cell-td-plain">
+Not the primary cells involved, but they contribute by releasing signalling molecules and reactive oxygen species that help sustain the immune response.
+</td>
+ 
+    <tr>
+      <td class="cell-td-num">06</td>
+      <td class="cell-td-name">
+        <div class="cell-name">Dendritic Cells</div>
+        <div class="cell-role-tag">Antigen-Presenting Cells</div>
+      </td>
+      <td class="cell-td-desc">
+       <p><strong>Dendritic cells</strong> are immune cells that detect potential threats and present them to other immune cells. When they encounter debris from damaged melanocytes, they process it and <strong>present it as antigens</strong> <span class="bracket">(fragments of a cell that the immune system can recognise and target)</span> to T cells.</p>
+
+<p>In vitiligo, this process becomes dysregulated. Melanocyte components are incorrectly identified as a threat, which <strong>increases the activation of melanocyte-targeting T cells</strong>. Dendritic cells also produce <strong>IL-2</strong> <span class="bracket">(a signalling protein that activates and multiplies T cells)</span>, further sustaining the immune response.</p>
+     <td class="cell-td-plain">
+Present melanocyte-derived antigens to T cells and activate the immune response, contributing to melanocyte targeting.
+</td>
+ 
+    <tr>
+      <td class="cell-td-num">07</td>
+      <td class="cell-td-name">
+        <div class="cell-name">T Helper Cells</div>
+        <div class="cell-role-tag">Th1 Type — Coordinators</div>
+      </td>
+      <td class="cell-td-desc">
+        <p><strong>T helper cells (Th1 type)</strong> do not directly kill melanocytes, but they regulate the immune response. They release <strong>CXCL9 and CXCL10</strong> <span class="bracket">(chemokines, which are signalling molecules that attract immune cells)</span>, recruiting additional immune cells to the affected skin.</p>
+
+<p>They also produce <strong>IL-2</strong> <span class="bracket">(a protein that stimulates T cell growth and activation)</span>, which helps maintain the immune response. In vitiligo, this results in a sustained and ongoing immune reaction.</p>
+      <td class="cell-td-plain">
+Regulate the immune response by releasing signalling molecules that recruit and activate other immune cells.
+</td>
+ 
+    <tr>
+      <td class="cell-td-num">08</td>
+      <td class="cell-td-name">
+        <div class="cell-name">Langerhans Cells &amp; Fibroblasts</div>
+        <div class="cell-role-tag">Supporting Cast</div>
+      </td>
+      <td class="cell-td-desc">
+       <p><strong>Langerhans cells</strong> <span class="bracket">(immune cells that reside in the skin and monitor for threats)</span> and <strong>fibroblasts</strong> <span class="bracket">(structural cells in connective tissue)</span> also contribute to vitiligo. Along with dendritic cells and keratinocytes, they produce <strong>IL-15</strong> <span class="bracket">(a signalling protein that promotes the survival and activity of T cells)</span>.</p>
+
+<p>Although they are not the primary drivers of the condition, they help maintain the local immune environment in the skin, allowing the immune response to persist.</p>
+     <td class="cell-td-plain">
+Contribute to maintaining the immune environment in the skin, supporting continued immune activity.
+</td>
+  </table>
+</section>
+
+<!-- ─── CAUSE ─── -->
+<div class="section-label">
+  <div class="section-label-num">05</div>
+  <div class="section-label-text">What Causes It</div>
+  <div class="section-label-line"></div>
+</div>
+
+<section class="cause-section">
+  <h2 class="cause-intro">There is no <em>single</em> cause of vitiligo. It develops from a combination of factors.</h2>
+
+  <div class="cause-pills">
+    <span class="cause-pill">Genetics</span>
+    <span class="cause-pill">Oxidative stress</span>
+    <span class="cause-pill">Autoimmune reaction</span>
+    <span class="cause-pill light">Not contagious</span>
+    <span class="cause-pill light">Not your fault</span>
+    <span class="cause-pill light">Not caused by diet or hygiene</span>
+  </div>
+
+  <div class="cause-body">
+   <p>Scientists call vitiligo <strong>multifactorial</strong>, meaning it results from a combination of genes and environmental triggers, not one thing alone. If someone in your family has it, your risk is higher because certain immune-related genes are passed down. A simple way to think about it is that <em>genes create the risk, but triggers set it off.</em></p>
+
+<p>Those triggers can include emotional stress, sunburn, skin injury, or illness. But the underlying mechanism, the reason this risk exists in the first place, is a vulnerability in the <strong>melanocytes themselves</strong>. In people with vitiligo, these cells are unusually fragile and struggle to handle normal cellular stress.</p>
+
+<p>This fragility leads to a build-up of harmful molecules called <strong>reactive oxygen species (ROS)</strong>, including hydrogen peroxide (the same compound used in bleaching). Normally, an enzyme called <strong>catalase</strong> breaks hydrogen peroxide down before it causes damage. In vitiligo skin, catalase levels are lower, allowing these molecules to accumulate, damage melanocytes, and trigger an immune response.</p>
+
+<p style="border-left: 3px solid var(--terra); padding-left: 18px; color: var(--muted); font-size: 0.95rem; margin-top: 24px; line-height: 1.8;">
+<strong style="color: var(--ink);">A note on scientific certainty:</strong> The exact cause of vitiligo has not been fully established. Research strongly supports a combination of genetic and environmental factors, but most experts agree that it likely results from several pathways rather than a single cause. The science is well developed, but still evolving.
+</p>
+    </p>
+  </div>
+</section>
+
+<!-- ─── CHAIN ─── -->
+<section class="chain-section">
+  <div class="chain-header">
+    <h2 class="chain-title">The Chain of Events<br>Inside Your Skin</h2>
+    <span class="chain-sub">Step by step — from stressed cell to white patch</span>
+  </div>
+ 
+  <div class="chain-steps">
+    <div class="chain-step">
+      <span class="chain-step-num">01</span>
+      <span class="chain-step-tag">Genes + Environment</span>
+      <h4>Initial Triggers</h4>
+<p>Vitiligo begins with a combination of genetic risk and environmental factors. Genetic factors can make melanocytes more vulnerable, while exposure to UV radiation or certain chemicals can increase cellular stress. Neither factor alone is usually enough, but together they can trigger the process that follows.</p>
+    </div>
+    <div class="chain-step">
+      <span class="chain-step-num">02</span>
+      <span class="chain-step-tag">Intrinsic Defects</span>
+      <h4>Weaker Cells</h4>
+<p>Melanocytes in people with vitiligo have intrinsic weaknesses that reduce their ability to manage cellular stress. They can function under normal conditions, but are less able to cope with additional stress compared to healthy melanocytes.</p>
+    </div>
+    <div class="chain-step">
+      <span class="chain-step-num">03</span>
+      <span class="chain-step-tag">Oxidative Stress</span>
+      <h4>Stress Builds Up</h4>
+<p>Environmental stressors, such as UV radiation or certain chemicals, increase the production of reactive oxygen species (ROS) inside melanocytes. These molecules accumulate when they are not cleared efficiently, leading to cellular damage. As a result, the already fragile melanocytes become increasingly impaired.</p>
+    </div>
+    <div class="chain-step">
+      <span class="chain-step-num">04</span>
+      <span class="chain-step-tag">Multiple Failures</span>
+      <h4>Breakdown Across Multiple Pathways</h4>
+<p>Oxidative stress is not the only factor. Research shows that metabolic abnormalities and inflammation also contribute to melanocyte loss. These processes occur together, creating multiple sources of cellular stress and disruption. This combination makes recovery difficult without intervention.</p>
+    </div>
+    <div class="chain-step">
+      <span class="chain-step-num">05</span>
+      <span class="chain-step-tag">Autoimmune Attack</span>
+      <h4>Targeted Immune Response</h4>
+<p>This cellular damage signals danger to the immune system, triggering an autoimmune response in which the body attacks its own cells. Autoreactive cytotoxic CD8⁺ T cells (immune cells that target the body's own tissue) are recruited and begin destroying melanocytes in the epidermis.</p>
+    </div>
+    <div class="chain-step">
+      <span class="chain-step-num">06</span>
+      <span class="chain-step-tag">Melanocyte Destruction</span>
+      <h4>Loss of Pigment Production</h4>
+<p>Ultimately, cytotoxic CD8⁺ T cells are responsible for the destruction of melanocytes. As these cells are lost and not replaced, the affected skin can no longer produce melanin, which is why vitiligo appears as white patches on the skin.</p>
+    </div>
+  </div>
+	
+  <div class="chain-callout">
+    <div class="chain-callout-bar"></div>
+    <div class="chain-callout-body">
+      <p class="chain-callout-title">The Big Picture</p>
+<p>Vitiligo can be understood as a case of mistaken identity. A sequence of events, starting with melanocytes that are less able to manage cellular stress, leads to an immune response that becomes difficult to regulate once triggered. The melanocytes themselves are not harmful, but the immune system fails to recognise them correctly. While this does not reverse the condition, it helps clarify that vitiligo is not a personal failing, not a sign of poor health, and not anyone’s fault.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── IMPACT ─── -->
+<div class="section-label">
+  <div class="section-label-num">06</div>
+  <div class="section-label-text">Living With It — The Teenage Experience</div>
+  <div class="section-label-line"></div>
+</div>
+
+<section class="impact-section">
+  <div class="impact-body">
+   <h2>When Vitiligo Develops in <em>Adolescence</em></h2>
+<p>Up to half of vitiligo cases begin before the age of 20, a stage where self-image, confidence, and social acceptance are especially important. During adolescence, visible changes in the skin can attract attention and increase self-consciousness, making everyday situations more challenging.</p>
+
+<p>The psychological impact is well documented. Research shows that people with vitiligo are more likely to experience <strong>depression, anxiety, stigmatisation, and social avoidance</strong> compared to those without the condition. These responses are common, especially when the condition appears during a sensitive stage of life.</p>
+
+<p>Understanding the science can help reframe the condition. Vitiligo is not caused by personal actions, is not contagious, and is not a sign of poor health. It is a biological condition that researchers are still working to understand and treat.</p>
+  </div>
+
+  <div class="impact-aside">
+   <h3>The Science, Quickly</h3>
+<ul class="quick-list">
+  <li>Melanocytes produce the pigment that gives skin its colour</li>
+  <li>In vitiligo, the immune system destroys melanocytes by mistake</li>
+  <li>Oxidative stress (ROS / H₂O₂) weakens and damages melanocytes</li>
+  <li>Low catalase means this damage is not cleared effectively</li>
+  <li>HSP70i is released and signals danger to the immune system</li>
+  <li>Dendritic cells activate CD8⁺ T cells</li>
+  <li>IFN-γ, CXCL9 and CXCL10 help sustain the immune response</li>
+  <li>White patches are areas where melanocytes have been lost</li>
+  <li>Cause involves genes and triggers (stress, sunburn, injury)</li>
+<li>A biological condition that is not contagious and not caused by personal actions.</li></ul>
+  </div>
+</section>
+
+<!-- ─── CLOSING ─── -->
+<section class="closing">
+  <div class="closing-left">
+    <div>
+      <span class="closing-eyebrow">Final Thought</span>
+      <h2>You Are Not<br>Your <em>Patches.</em><br>
+      It's How Your Body<br><em>Works.</em></h2>
+    </div>
+    <div>
+     <p class="closing-body-text">Science doesn’t make vitiligo easier to live with, but it can make it harder to feel ashamed of. When you understand what is happening at the cellular level, it becomes less of a mystery and more of a medical condition.</p>
+
+<p class="closing-body-text">This understanding can be useful in clinical discussions and in explaining the condition to others.</p>
+    </div>
+  </div>
+  <div class="closing-right">
+    <div class="closing-quote">
+     <blockquote>"I am not my skin. I am a model with a skin condition."</blockquote>
+<cite>Winnie Harlow
+  <span>Canadian model and vitiligo advocate, diagnosed at age 4.</span>
+</cite>
+</div>
+<div class="closing-tag">Skin is only one aspect of identity.</div>
+</div>
+</section>
+
+<!-- ─── GLOSSARY ─── -->
+<section class="glossary-section">
+  <div class="glossary-header">
+    <span class="gloss-eyebrow">Science Decoded</span>
+    <h2>Glossary</h2>
+  </div>
+ 
+  <div class="gloss-grid">
+ 
+    <div class="g-card" onclick="gToggle(this)">
+      <div class="g-card-top">
+        <div class="g-card-left"><div class="g-word">Melanocyte</div><div class="g-cat">Cell Type</div></div>
+        <button class="g-toggle">+</button>
+      </div>
+      <div class="g-body">A cell located in the basal layer of the epidermis that produces melanin, the pigment responsible for skin colour. Loss of melanocytes results in loss of pigmentation in that area.
+.</div>
+    </div>
+ 
+    <div class="g-card" onclick="gToggle(this)">
+      <div class="g-card-top">
+        <div class="g-card-left"><div class="g-word">Melanin</div><div class="g-cat">Molecule</div></div>
+        <button class="g-toggle">+</button>
+      </div>
+      <div class="g-body">A natural pigment that determines the colour of skin, hair, and eyes. It also helps protect cells by absorbing ultraviolet (UV) radiation.
+.</div>
+    </div>
+ 
+    <div class="g-card" onclick="gToggle(this)">
+      <div class="g-card-top">
+        <div class="g-card-left"><div class="g-word">Autoimmune Disease</div><div class="g-cat">Disease Concept</div></div>
+        <button class="g-toggle">+</button>
+      </div>
+      <div class="g-body">A condition in which the immune system mistakenly targets and damages the body’s own cells. In vitiligo, melanocytes are targeted.
+.</div>
+    </div>
+ 
+    <div class="g-card" onclick="gToggle(this)">
+      <div class="g-card-top">
+        <div class="g-card-left"><div class="g-word">Oxidative Stress</div><div class="g-cat">Cellular Process</div></div>
+        <button class="g-toggle">+</button>
+      </div>
+      <div class="g-body">A state where reactive oxygen species accumulate faster than the cell can remove them, leading to cellular damage.</div>
+    </div>
+ 
+    <div class="g-card" onclick="gToggle(this)">
+      <div class="g-card-top">
+        <div class="g-card-left"><div class="g-word">Reactive Oxygen Species</div><div class="g-cat">Molecule (ROS)</div></div>
+        <button class="g-toggle">+</button>
+      </div>
+      <div class="g-body">Chemically reactive molecules produced during normal cellular processes. When they accumulate, they can damage cellular components. One example is hydrogen peroxide.</div>
+    </div>
+ 
+    <div class="g-card" onclick="gToggle(this)">
+      <div class="g-card-top">
+        <div class="g-card-left"><div class="g-word">Catalase</div><div class="g-cat">Enzyme</div></div>
+        <button class="g-toggle">+</button>
+      </div>
+      <div class="g-body">An enzyme that breaks down hydrogen peroxide into water and oxygen, helping protect cells from oxidative damage. Levels are reduced in vitiligo skin.</div>
+    </div>
+ 
+    <div class="g-card" onclick="gToggle(this)">
+      <div class="g-card-top">
+        <div class="g-card-left"><div class="g-word">HSP70i</div><div class="g-cat">Protein / Distress Signal</div></div>
+        <button class="g-toggle">+</button>
+      </div>
+      <div class="g-body">A stress-related protein that is normally found inside cells. When released, it signals danger to the immune system and can contribute to immune activation in vitiligo.</div>
+    </div>
+ 
+    <div class="g-card" onclick="gToggle(this)">
+      <div class="g-card-top">
+        <div class="g-card-left"><div class="g-word">Dendritic Cell</div><div class="g-cat">Immune Cell</div></div>
+        <button class="g-toggle">+</button>
+      </div>
+      <div class="g-body">An immune cell that processes and presents antigens to T cells, helping initiate an immune response. In vitiligo, melanocyte components may be presented as targets.</div>
+    </div>
+ 
+    <div class="g-card" onclick="gToggle(this)">
+      <div class="g-card-top">
+        <div class="g-card-left"><div class="g-word">Cytotoxic CD8⁺ T Cell</div><div class="g-cat">Immune Cell</div></div>
+        <button class="g-toggle">+</button>
+      </div>
+      <div class="g-body">Immune cells that destroy targeted cells using cytotoxic proteins. In vitiligo, they target and destroy melanocytes.</div>
+    </div>
+ 
+    <div class="g-card" onclick="gToggle(this)">
+      <div class="g-card-top">
+        <div class="g-card-left"><div class="g-word">IFN-γ (Interferon-Gamma)</div><div class="g-cat">Signalling Protein</div></div>
+        <button class="g-toggle">+</button>
+      </div>
+      <div class="g-body">A signalling protein that promotes and sustains immune responses. It plays a key role in maintaining the immune activity seen in vitiligo.</div>
+    </div>
+ 
+    <div class="g-card" onclick="gToggle(this)">
+      <div class="g-card-top">
+        <div class="g-card-left"><div class="g-word">CXCL9 &amp; CXCL10</div><div class="g-cat">Signalling Protein</div></div>
+        <button class="g-toggle">+</button>
+      </div>
+      <div class="g-body">Chemokines that attract immune cells to specific areas of the body. In vitiligo, they recruit T cells to affected skin.</div>
+    </div>
+ 
+    <div class="g-card" onclick="gToggle(this)">
+      <div class="g-card-top">
+        <div class="g-card-left"><div class="g-word">Epidermis</div><div class="g-cat">Anatomy</div></div>
+        <button class="g-toggle">+</button>
+      </div>
+      <div class="g-body">The outermost layer of your skin, and the part you can see and touch. Melanocytes are located in its deepest layer, where they produce and transfer pigment to colour the rest of the skin.</div>
+    </div>
+ 
+    <div class="g-card" onclick="gToggle(this)">
+      <div class="g-card-top">
+        <div class="g-card-left"><div class="g-word">Multifactorial</div><div class="g-cat">Disease Concept</div></div>
+        <button class="g-toggle">+</button>
+      </div>
+      <div class="g-body">A condition caused by a combination of genetic and environmental factors rather than a single cause.
+</div>
+    </div>
+ 
+    <div class="g-card" onclick="gToggle(this)">
+      <div class="g-card-top">
+        <div class="g-card-left"><div class="g-word">Depigmentation</div><div class="g-cat">Symptom</div></div>
+        <button class="g-toggle">+</button>
+      </div>
+      <div class="g-body">When skin loses its colour completely in a specific area. In vitiligo, this happens when melanocytes in that area have been destroyed and not replaced, leaving behind a bright white patch with no pigment.</div>
+    </div>
+ 
+ 
+    <div class="g-card" onclick="gToggle(this)">
+      <div class="g-card-top">
+        <div class="g-card-left"><div class="g-word">Regulatory T Cells (Tregs)</div><div class="g-cat">Immune Cell</div></div>
+        <button class="g-toggle">+</button>
+      </div>
+      <div class="g-body">Immune cells that regulate and limit immune responses to prevent damage to healthy tissue. Their numbers or function are reduced in vitiligo.
+</div>
+    </div>
+ 
+    <div class="g-card" onclick="gToggle(this)">
+      <div class="g-card-top">
+        <div class="g-card-left"><div class="g-word">Memory T Cells</div><div class="g-cat">Immune Cell</div></div>
+        <button class="g-toggle">+</button>
+      </div>
+      <div class="g-body">T cells that remain after an immune response and allow faster reactivation if the same target is encountered again. In vitiligo, they contribute to disease relapse.</div>
+    </div>
+ 
+    <div class="g-card" onclick="gToggle(this)">
+      <div class="g-card-top">
+        <div class="g-card-left"><div class="g-word">Keratinocytes</div><div class="g-cat">Skin Cell</div></div>
+        <button class="g-toggle">+</button>
+      </div>
+      <div class="g-body">The main cells of the epidermis that form the skin barrier. In vitiligo, they can release chemokines and reactive oxygen species that contribute to immune activity.</div>
+    </div>
+ 
+    <div class="g-card" onclick="gToggle(this)">
+      <div class="g-card-top">
+        <div class="g-card-left"><div class="g-word">Perforin &amp; Granzyme</div><div class="g-cat">Toxic Proteins</div></div>
+        <button class="g-toggle">+</button>
+      </div>
+      <div class="g-body">Proteins used by cytotoxic T cells to destroy target cells. Perforin forms pores in the cell membrane, allowing granzyme to enter and trigger cell death.
+</div>
+    </div>
+ 
+    <div class="g-card" onclick="gToggle(this)">
+      <div class="g-card-top">
+        <div class="g-card-left"><div class="g-word">IL-2 &amp; IL-15</div><div class="g-cat">Signalling Protein</div></div>
+        <button class="g-toggle">+</button>
+      </div>
+      <div class="g-body">Signalling proteins (interleukins) that promote T cell growth, activation, and survival. They contribute to maintaining immune activity in vitiligo.</div>
+    </div>
+ 
+  </div>
+  <p class="gloss-note">Tap any term to expand its definition.</p>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div>
+ 
+<script>
+  // cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top  = e.clientY + 'px';
+  });
+
+  // glossary toggle
+  function gToggle(card) {
+    const isOpen = card.classList.contains('open');
+    document.querySelectorAll('.g-card.open').forEach(c => {
+      c.classList.remove('open');
+      c.querySelector('.g-toggle').textContent = '+';
+    });
+    if (!isOpen) {
+      card.classList.add('open');
+      card.querySelector('.g-toggle').textContent = '×';
+    }
+  }
+</script>
+ 
+</body>
+</html>
+ 
